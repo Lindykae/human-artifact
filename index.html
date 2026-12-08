@@ -1,10 +1,458 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Hello</title>
-  </head>
-  <body>
-    <h1>Hello, world.</h1>
-    <p>This page was made by Lindy.</p>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI in Healthcare</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      background-color: #FDD5DF;
+      color: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .site-title {
+      margin: 0 0 6px 0;
+      font-size: 20pt;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .site-subtitle {
+      margin: 0;
+      font-size: 12pt;
+      font-weight: normal;
+      color: #000000;
+    }
+
+    .tracker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-top: 1px solid #000000;
+      border-bottom: 1px solid #000000;
+      margin-bottom: 24px;
+      font-size: 12pt;
+    }
+
+    .scenario-description {
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .immediate-event {
+      margin-bottom: 18px;
+    }
+
+    .section-heading {
+      font-weight: bold;
+      margin: 16px 0 8px 0;
+    }
+
+    .arrow-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 0 0 16px 0;
+    }
+
+    .arrow-list li {
+      margin-bottom: 10px;
+    }
+
+    .choice-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      color: #000000;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      opacity: 0.7;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      text-decoration: none;
+    }
+
+    .consequence-text {
+      margin-top: 6px;
+      margin-left: 18px;
+    }
+
+    .summary-box {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #000000;
+    }
+
+    .nav-controls {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      color: #000000;
+      background-color: #FDD5DF;
+      border: 1px solid #000000;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .final-reflection {
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="site-title">AI in Healthcare</h1>
+      <p class="site-subtitle">Discover real scenarios nurses will face as AI integrates itself into the healthcare setting</p>
+    </header>
+
+    <div class="tracker-bar" aria-live="polite">
+      <span><strong>Patient Trust &amp; Human Presence:</strong> <span id="trust-val">50</span></span>
+      <span><strong>Clinical Safety / Intuition:</strong> <span id="safety-val">50</span></span>
+      <span><strong>Hospital Efficiency / Metrics:</strong> <span id="efficiency-val">50</span></span>
+    </div>
+
+    <main id="stage"></main>
+
+    <div class="nav-controls" id="nav-controls"></div>
+  </div>
+
+  <script>
+    const INITIAL_TRACKERS = {
+      trust: 50,
+      safety: 50,
+      efficiency: 50
+    };
+
+    const scenarios = [
+      {
+        id: 1,
+        label: "Scenario 1",
+        description:
+          'Scenario 1: Clinical Setting: Med-Surg unit, 4:15 PM. Mr. Henderson (71, post-op colectomy day 3) has clean labs, stable baseline vitals, and an AURA "Readmission & Deterioration Risk Score" of 14% (Low) with a prompt suggesting early discharge to clear a bed for an ED admission. During a quick walk to the bathroom, you notice his skin feels slightly clammy, his gait is hesitant, and he quietly says, "I just feel... hollow today, like my tank\'s empty."',
+        immediateEvent:
+          'Immediate Event: AURA auto-generates discharge instructions and flags the bed as "Pending Turnover" within two minutes. Mr. Henderson packs slowly without complaining, telling his daughter not to make a fuss.',
+        choices: [
+          {
+            id: "1-1",
+            text: "Follow AURA’s streamlined discharge checklist and walk him to the lobby.",
+            consequence:
+              'Consequence: Hospital throughput metrics look great, and AURA logs a "fast transition." Two hours later, Mr. Henderson returns via EMS in early septic shock with masked fever due to prior antipyretics—a missed subtle hypoperfusion cue.',
+            deltas: { trust: -15, safety: -25, efficiency: 20 },
+            summary:
+              "You cleared a bed fast and hit AURA’s throughput target, but overlooked subtle physiological cues. Two hours later, Mr. Henderson returns via EMS in early septic shock, a reminder that clean numbers on a screen can’t replace a hands-on look."
+          },
+          {
+            id: "1-2",
+            text: "Pause the paperwork to do a focused orthostatic check and abdominal/lung assessment before signing off.",
+            consequence:
+              "Consequence: You catch mild orthostatic hypotension and early tachypnea that AURA’s batch-interval score hadn't weighted yet. You hold discharge, notify the resident, and Mr. Henderson's family thanks you for not rushing him out the door.",
+            deltas: { trust: 20, safety: 25, efficiency: -15 },
+            summary:
+              "You nearly let AURA’s low score set the pace, but stepped back to check vitals and breath/circulation cues yourself. Catching early drift before discharge protects Mr. Henderson and earns his family’s trust, at the cost of a delayed bed turnover."
+          }
+        ]
+      },
+      {
+        id: 2,
+        label: "Scenario 2",
+        description:
+          "Scenario 2: Clinical Setting: Telemetry step-down, 2:30 AM. AURA triggers a high-priority Sepsis Risk Alert (78%) on Ms. Alvarez (58, pneumonia), recommending an immediate bundle bolus, blood cultures, and broad-spectrum antibiotic escalation while also offering to draft her nursing note and family update. When you enter the room, she is awake, gripping the bedrail, and whispering in Spanish that she is terrified she is going to die alone like her brother did in this hospital.",
+        immediateEvent:
+          "Immediate Event: You move fast, pulling lines, hanging fluids, and having AURA generate a calm, polite message. The clinical bundle starts on time.",
+        choices: [
+          {
+            id: "2-1",
+            text: "Stay at the bedside for three extra minutes holding her hand and speaking slowly while the infusion starts.",
+            consequence:
+              "Consequence: Both the algorithm’s clinical catch and your human presence work together. Her heart rate eases slightly as fear drops, showing how tech can catch physiological drift while only a human can soothe existential dread.",
+            deltas: { trust: 25, safety: 20, efficiency: -5 },
+            summary:
+              "AURA caught the physiological shift early, and you supplied what no algorithm can: calm human presence beside a frightened patient. Both clinical timeliness and emotional trust hold strong."
+          },
+          {
+            id: "2-2",
+            text: "Rush out immediately to chart and prep the next task, leaving AI-generated text to carry the emotional weight.",
+            consequence:
+              "Consequence: Her sepsis bundle is technically timely, yet she lies rigid and panicking in the dark. The medical numbers improve while the human experience feels cold and transactional.",
+            deltas: { trust: -20, safety: 10, efficiency: 20 },
+            summary:
+              "Your sepsis bundle and charting were fast and compliant, yet Ms. Alvarez was left alone with her fear. Treating the numbers on time isn’t the same as caring for the person in the bed."
+          }
+        ]
+      },
+      {
+        id: 3,
+        label: "Scenario 3",
+        description:
+          'Scenario 3: Clinical Setting: Orthopedic/trauma floor, 11:00 PM. Mr. Brooks (44, comminuted tibia fracture, day 2 post-op) rates his pain an 8/10 and asks for his scheduled breakthrough opioid dose. AURA flags his chart with a subtle "Elevated Opioid Risk / Frequent PRN Requests" banner based on prior ED visits and requests over the past 12 hours, suggesting non-opioid alternatives first and a scripted de-escalation prompt.',
+        immediateEvent:
+          "Immediate Event: You ignore the risk badge’s tone, examine his splint and toes directly, and ask what the pain feels like—sharp, throbbing, or tight.",
+        choices: [
+          {
+            id: "3-1",
+            text: "Administer ordered PRN analgesia after verifying safe vitals/sedation and stay present while he settles.",
+            consequence:
+              'Consequence: His shoulders drop, his breathing slows, and he thanks you for treating him like a person rather than a "flag." You balance safety and compassion without letting bias decide his worth.',
+            deltas: { trust: 25, safety: 20, efficiency: 0 },
+            summary:
+              "You refused to let a chart label define Mr. Brooks, verified safe clinical parameters, and met his pain with steadiness. Trust rises and care feels genuinely human without sacrificing safety."
+          },
+          {
+            id: "3-2",
+            text: "Administer PRN medication quickly without checking respiratory status or recent sedatives.",
+            consequence:
+              "Consequence: His pain eases, but mild post-op sedation dips his respiratory rate—a reminder that rejecting AI bias still requires disciplined clinical safety checks.",
+            deltas: { trust: 5, safety: -20, efficiency: 10 },
+            summary:
+              "You moved quickly to relieve his pain and reject a biased flag, but skipped a crucial safety check on breathing and sedation. Human advocacy still needs disciplined clinical guardrails."
+          }
+        ]
+      },
+      {
+        id: 4,
+        label: "Scenario 4",
+        description:
+          "Scenario 4: Clinical Setting: Progressive care unit, 6:00 AM. Mrs. Lin (84, end-stage COPD/heart failure, comfort-focused care) has labored breathing and restlessness.",
+        immediateEvent:
+          "Immediate Event: You let AURA track respiratory trends and remind you when PRN morphine/lorazepam is due, freeing your hands and attention for Mrs. Lin and her son.",
+        choices: [
+          {
+            id: "4-1",
+            text: "Keep the screen turned away, speak softly to Mrs. Lin, and help her son hold her hand.",
+            consequence:
+              "Consequence: A good clinical outcome and a warm, comforting bedside atmosphere, technology stays in the background as a tool while human tenderness leads.",
+            deltas: { trust: 25, safety: 15, efficiency: 10 },
+            summary:
+              "AURA handled quiet tracking in the background while you gave Mrs. Lin and her son your undivided presence. Symptom relief is steady, and the room feels gentle, personal, and real."
+          },
+          {
+            id: "4-2",
+            text: "Check AURA’s dashboard repeatedly and read off numbers/prompts to the family.",
+            consequence:
+              "Consequence: Her symptoms are still managed well clinically, yet the room feels clinical and data-driven rather than deeply personal.",
+            deltas: { trust: -15, safety: 15, efficiency: 10 },
+            summary:
+              "Mrs. Lin’s comfort measures stayed on track, yet turning the moment toward screens and prompts made a tender goodbye feel clinical. Good data isn’t the same as comforting presence."
+          }
+        ]
+      },
+      {
+        id: 5,
+        label: "Scenario 5",
+        description:
+          "Scenario 5: Clinical Setting: 7:00 AM shift change. AURA generates a clean, bulleted Shift Handoff Summary across all four of your patients, highlighting lab deltas and task checklists. Everything looks neat on paper, except you have a gut feeling about post-procedure patient Liam (26, appendectomy + mild anxiety) who asked you an offhand question at 5:30 AM that didn’t fit into any checklist box.",
+        immediateEvent:
+          "Immediate Event: You sign off on AURA’s clean summary so the oncoming nurse gets out on time. It's accurate on vitals and meds.",
+        choices: [
+          {
+            id: "5-1",
+            text: "Mention Liam’s 5:30 AM comment to the nurse before they enter his room.",
+            consequence:
+              "Consequence: The oncoming nurse catches what the summary missed, that Liam was hiding worsening nausea and fear of telling anyone, preventing a rough morning.",
+            deltas: { trust: 20, safety: 20, efficiency: 5 },
+            summary:
+              "You kept handoff brisk while still passing along a quiet clue AURA missed. A single sentence of human context helped the oncoming nurse catch Liam’s nausea early."
+          },
+          {
+            id: "5-2",
+            text: 'Skip mentioning it because AURA marked him "Routine / On Track."',
+            consequence:
+              "Consequence: Neat documentation masks an unspoken patient need; Liam’s nausea escalates and he feels invisible in a system optimized for speed.",
+            deltas: { trust: -20, safety: -15, efficiency: 15 },
+            summary:
+              "The shift handoff looked tidy and on schedule, but an unspoken worry fell through the cracks. Standard summaries flatten nuance when we stop listening for what isn’t checked off."
+          }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let trackers = { ...INITIAL_TRACKERS };
+    let selectedChoices = {}; // scenarioId -> choice object
+
+    function clampScore(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function updateTrackerDisplay() {
+      document.getElementById("trust-val").textContent = trackers.trust;
+      document.getElementById("safety-val").textContent = trackers.safety;
+      document.getElementById("efficiency-val").textContent = trackers.efficiency;
+    }
+
+    function handleChoice(scenario, choice) {
+      if (selectedChoices[scenario.id]) return;
+
+      selectedChoices[scenario.id] = choice;
+      trackers = {
+        trust: clampScore(trackers.trust + choice.deltas.trust),
+        safety: clampScore(trackers.safety + choice.deltas.safety),
+        efficiency: clampScore(trackers.efficiency + choice.deltas.efficiency)
+      };
+
+      updateTrackerDisplay();
+      renderStage();
+    }
+
+    function goToScenario(nextIndex) {
+      currentIndex = nextIndex;
+      renderStage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function restartSimulation() {
+      currentIndex = 0;
+      trackers = { ...INITIAL_TRACKERS };
+      selectedChoices = {};
+      updateTrackerDisplay();
+      renderStage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("stage");
+      const nav = document.getElementById("nav-controls");
+      stage.innerHTML = "";
+      nav.innerHTML = "";
+
+      if (currentIndex >= scenarios.length) {
+        const endBlock = document.createElement("div");
+        endBlock.className = "final-reflection";
+        endBlock.innerHTML = `
+          <p class="scenario-description">Shift Complete — Final Tracker Totals</p>
+          <p><strong>Patient Trust &amp; Human Presence:</strong> ${trackers.trust} / 100</p>
+          <p><strong>Clinical Safety / Intuition:</strong> ${trackers.safety} / 100</p>
+          <p><strong>Hospital Efficiency / Metrics:</strong> ${trackers.efficiency} / 100</p>
+          <p>Across all five scenarios, technology can surface patterns, reminders, and checklists, while nursing judgment, presence, and ethics determine whether care stays genuinely human.</p>
+        `;
+        stage.appendChild(endBlock);
+
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "nav-btn";
+        restartBtn.textContent = "Start Over (Blank Slate)";
+        restartBtn.addEventListener("click", restartSimulation);
+        nav.appendChild(restartBtn);
+        return;
+      }
+
+      const scenario = scenarios[currentIndex];
+      const chosen = selectedChoices[scenario.id] || null;
+
+      const descP = document.createElement("p");
+      descP.className = "scenario-description";
+      descP.textContent = scenario.description;
+      stage.appendChild(descP);
+
+      const eventP = document.createElement("p");
+      eventP.className = "immediate-event";
+      eventP.textContent = scenario.immediateEvent;
+      stage.appendChild(eventP);
+
+      const choicesHeading = document.createElement("p");
+      choicesHeading.className = "section-heading";
+      choicesHeading.textContent = "Branching Choices:";
+      stage.appendChild(choicesHeading);
+
+      const ul = document.createElement("ul");
+      ul.className = "arrow-list";
+
+      scenario.choices.forEach((choice) => {
+        const li = document.createElement("li");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = `→ ${choice.text}`;
+        btn.disabled = Boolean(chosen);
+        btn.addEventListener("click", () => handleChoice(scenario, choice));
+        li.appendChild(btn);
+
+        if (chosen && chosen.id === choice.id) {
+          const consP = document.createElement("div");
+          consP.className = "consequence-text";
+          consP.textContent = choice.consequence;
+          li.appendChild(consP);
+        }
+
+        ul.appendChild(li);
+      });
+
+      stage.appendChild(ul);
+
+      if (chosen) {
+        const summaryDiv = document.createElement("div");
+        summaryDiv.className = "summary-box";
+
+        const sumTitle = document.createElement("p");
+        sumTitle.className = "section-heading";
+        sumTitle.textContent = "End of Scenario Summary:";
+        summaryDiv.appendChild(sumTitle);
+
+        const sumBody = document.createElement("p");
+        sumBody.textContent = chosen.summary;
+        summaryDiv.appendChild(sumBody);
+
+        stage.appendChild(summaryDiv);
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "nav-btn";
+      nextBtn.textContent =
+        currentIndex < scenarios.length - 1 ? "Next Scenario →" : "Finish Shift →";
+      nextBtn.disabled = !chosen;
+      nextBtn.addEventListener("click", () => goToScenario(currentIndex + 1));
+      nav.appendChild(nextBtn);
+    }
+
+    updateTrackerDisplay();
+    renderStage();
+  </script>
+</body>
 </html>
